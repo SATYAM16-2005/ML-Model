@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ML Explorer — Interactive Machine Learning Playground</title>
+  <meta name="description"
+    content="Select a dataset, watch ML models train in real-time, and understand the results with plain-English explanations." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+
+<body>
+
+  <!-- ╔══════════════════════════════════════════╗
+     ║              HEADER                      ║
+     ╚══════════════════════════════════════════╝ -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-icon">📡</span>
+        <span class="logo-text">ML <span class="logo-accent">MODEL</span></span>
+      </div>
+      <div class="scroll-indicator-wrap">
+        <div class="scroll-progress" id="scroll-progress"></div>
+      </div>
+      <p class="header-tagline">Interactive Machine Learning Playground</p>
+    </div>
+  </header>
+
+  <main class="main-content">
+
+    <!-- ═══════════════════════════════════════
+       STEP 1 — Dataset Selection
+  ════════════════════════════════════════ -->
+    <section class="step-section active" id="step-1">
+      <div class="step-header">
+        <div class="step-badge">Step 1</div>
+        <h2 class="step-title">Choose a Dataset</h2>
+        <p class="step-subtitle">Pick one of the built-in datasets below. The app will analyze it, recommend models, and
+          train them for you.</p>
+      </div>
+
+      <div class="dataset-grid" id="dataset-grid">
+        <!-- Populated by JS -->
+      </div>
+
+      <div class="step-actions" style="margin-top:2rem;">
+        <button class="btn btn-primary btn-lg" id="btn-analyze" disabled>
+          <span class="btn-icon">🔍</span> Analyze Dataset
+        </button>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════
+       STEP 2 — Dataset Analysis
+  ════════════════════════════════════════ -->
+    <section class="step-section" id="step-2">
+      <div class="step-header">
+        <div class="step-badge">Step 2</div>
+        <h2 class="step-title">Dataset Analysis</h2>
+        <p class="step-subtitle">Here's a deep dive into the structure and statistics of your chosen dataset.</p>
+      </div>
+
+      <div class="analysis-grid" id="analysis-grid">
+        <!-- Overview cards -->
+        <div class="analysis-card card-wide" id="analysis-overview">
+          <h3 class="card-title">📋 Overview</h3>
+          <div class="stat-row" id="overview-stats"></div>
+        </div>
+
+        <div class="analysis-card" id="analysis-target">
+          <h3 class="card-title">🎯 Target Distribution</h3>
+          <canvas id="chart-target" height="200"></canvas>
+        </div>
+
+        <div class="analysis-card" id="analysis-nulls">
+          <h3 class="card-title">🧹 Data Quality</h3>
+          <div id="null-info"></div>
+        </div>
+
+        <div class="analysis-card card-wide" id="analysis-stats">
+          <h3 class="card-title">📊 Feature Statistics</h3>
+          <div class="table-wrapper">
+            <table id="stats-table" class="data-table">
+              <thead>
+                <tr></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recommendation Panel -->
+      <div class="step-header" style="margin-top:2.5rem;">
+        <div class="step-badge badge-accent">Recommendations</div>
+        <h2 class="step-title">🤖 Algorithm Recommendations</h2>
+        <p class="step-subtitle">Based on the dataset's size, feature count, task type, and class balance, here are the
+          best algorithms for you.</p>
+      </div>
+
+      <div class="reco-grid" id="reco-grid">
+        <!-- Populated by JS -->
+      </div>
+
+      <div class="step-actions">
+        <p class="action-label">Select an algorithm and start training:</p>
+        <div class="algo-selector" id="algo-selector"></div>
+        <button class="btn btn-success btn-lg" id="btn-train" disabled>
+          <span class="btn-icon">🚀</span> Train Selected Model
+        </button>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════
+       STEP 3 — Live Process Log
+  ════════════════════════════════════════ -->
+    <section class="step-section" id="step-3">
+      <div class="step-header">
+        <div class="step-badge">Step 3</div>
+        <h2 class="step-title">Live Training Process</h2>
+        <p class="step-subtitle">Watch the model being trained in real-time. Every step — from loading to evaluation —
+          is shown below.</p>
+      </div>
+
+      <div class="terminal-wrapper">
+        <div class="terminal-bar">
+          <span class="terminal-dot dot-red"></span>
+          <span class="terminal-dot dot-yellow"></span>
+          <span class="terminal-dot dot-green"></span>
+          <span class="terminal-title">ml_explorer.py — Training Console</span>
+          <span class="terminal-status" id="terminal-status">Waiting...</span>
+        </div>
+        <div class="terminal-body" id="terminal-body">
+          <div class="terminal-line muted">$ python ml_explorer.py --start</div>
+        </div>
+      </div>
+
+      <div class="progress-bar-wrap">
+        <div class="progress-bar" id="progress-bar"></div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════
+       STEP 4 — Evaluation Dashboard
+  ════════════════════════════════════════ -->
+    <section class="step-section" id="step-4">
+      <div class="step-header">
+        <div class="step-badge">Step 4</div>
+        <h2 class="step-title">Model Evaluation</h2>
+        <p class="step-subtitle" id="eval-subtitle">Here are the results and what they mean in plain English.</p>
+      </div>
+
+      <!-- Summary Banner -->
+      <div class="summary-banner" id="summary-banner"></div>
+
+      <!-- Metrics Cards -->
+      <div class="metrics-grid" id="metrics-grid"></div>
+
+      <!-- Charts Row -->
+      <div class="charts-row">
+        <div class="chart-card" id="chart-main-wrap">
+          <h3 class="card-title" id="chart-main-title">📈 Performance Chart</h3>
+          <canvas id="chart-main" height="280"></canvas>
+        </div>
+
+        <div class="chart-card" id="chart-fi-wrap">
+          <h3 class="card-title">🔑 Feature Importance</h3>
+          <canvas id="chart-fi" height="280"></canvas>
+        </div>
+      </div>
+
+      <!-- Model Parameters -->
+      <div class="params-section">
+        <h3 class="card-title">⚙️ Model Parameters</h3>
+        <div class="params-grid" id="params-grid"></div>
+      </div>
+
+      <!-- Plain-English Explanation -->
+      <div class="explanation-section">
+        <h3 class="explanation-title">💬 Plain-English Explanation</h3>
+        <div id="explanation-body"></div>
+      </div>
+
+      <!-- Reset Button -->
+      <div class="step-actions" style="margin-top:2.5rem;">
+        <button class="btn btn-outline btn-lg" id="btn-reset">
+          <span class="btn-icon">🔄</span> Start Over with New Dataset
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <p>ML Explorer — Built with Flask, scikit-learn & Chart.js &nbsp;|&nbsp; Models trained locally in your browser
+      session</p>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+
+</html>
